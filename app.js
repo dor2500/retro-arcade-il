@@ -8,6 +8,8 @@ import { initSpaceInvaders } from './games/space-invaders.js';
 import { initFrogger } from './games/frogger.js';
 import { initPong } from './games/pong.js';
 import { initConnect4 } from './games/connect4.js';
+import { initGordiMath } from './games/gordi-math.js';
+import { initMemoryIL } from './games/memory-il.js';
 
 const GAMES = [
   {
@@ -179,6 +181,42 @@ const GAMES = [
     ],
     touch: false,
     init: initConnect4
+  },
+  {
+    id: 'gordi-math',
+    title: "המעבדה של ג'ורדי (קומפדיה)",
+    searchTerms: "gordi ג'ורדי קומפדיה compedia חשבון מתמטיקה לימודי",
+    icon: '🧪',
+    category: 'compedia',
+    categoryLabel: 'קומפדיה וישראלי',
+    era: '90s',
+    eraLabel: 'שנות ה-90',
+    banner: 'linear-gradient(135deg, #0f766e, #14b8a6)',
+    description: "בהשראת משחקי קומפדיה האגדיים! פתרו תרגילי חשבון בקצב מהיר, צברו רצף ותרוויחו זמן בונוס.",
+    instructions: 'בחרו את התשובה הנכונה מתוך 4 אפשרויות לפני שייגמר הזמן. כל תשובה נכונה מוסיפה שניות ורצף!',
+    controls: [
+      ['בחירת תשובה', 'עכבר / קליק']
+    ],
+    touch: false,
+    init: initGordiMath
+  },
+  {
+    id: 'memory-il',
+    title: 'משחק הזיכרון הישראלי',
+    searchTerms: 'memory זיכרון קומפדיה איתמר ישראלי קלפים',
+    icon: '🃏',
+    category: 'compedia',
+    categoryLabel: 'קומפדיה וישראלי',
+    era: '2000s',
+    eraLabel: 'שנות ה-2000',
+    banner: 'linear-gradient(135deg, #7c2d12, #ea580c)',
+    description: 'משחק זיכרון צבעוני בעברית בסגנון משחקי הילדות של קומפדיה עם 3 רמות קושי.',
+    instructions: 'הפכו שני קלפים בכל תור ומצאו את כל הזוגות התואמים בכמה שפחות מהלכים.',
+    controls: [
+      ['הפיכת קלף', 'עכבר / קליק']
+    ],
+    touch: false,
+    init: initMemoryIL
   }
 ];
 
@@ -192,6 +230,7 @@ let currentCleanup = null;
 
 // DOM elements
 const gamesGrid = document.getElementById('gamesGrid');
+const compediaArchiveBanner = document.getElementById('compediaArchiveBanner');
 const emptyState = document.getElementById('emptyState');
 const searchInput = document.getElementById('searchInput');
 const categoryButtons = document.getElementById('categoryButtons');
@@ -267,6 +306,7 @@ function renderGames() {
 
   gamesGrid.innerHTML = '';
   emptyState.classList.toggle('hidden', filtered.length > 0);
+  compediaArchiveBanner.classList.toggle('hidden', activeCategory !== 'compedia');
 
   filtered.forEach((game) => {
     const isFav = favorites.has(game.id);

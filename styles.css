@@ -731,6 +731,37 @@ body.crt-on .crt-overlay {
   font-size: 0.9rem;
 }
 
+.compedia-banner {
+  margin-top: 28px;
+  background: linear-gradient(135deg, rgba(56, 242, 139, 0.12), rgba(0, 240, 255, 0.1));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compedia-banner h3 {
+  font-size: 1.2rem;
+  margin-bottom: 6px;
+}
+
+.compedia-banner p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.compedia-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.compedia-links a {
+  text-decoration: none;
+}
+
 @media (max-width: 860px) {
   .modal-body {
     grid-template-columns: 1fr;
