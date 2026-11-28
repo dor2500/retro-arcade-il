@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ארקייד שנות ה-90 וה-2000 | משחקי ילדות קלאסיים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="crt-off">
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🕹️</div>
+        <div>
+          <h1 class="brand-title">
+            RETRO<span class="accent">ARCADE</span>
+            <span class="he-sub">משחקי הילדות של שנות ה-90 וה-2000</span>
+          </h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggleSoundBtn" class="pill-btn" title="הפעל / השתק סאונד 8-ביט">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">סאונד פעיל</span>
+        </button>
+        <button id="toggleCrtBtn" class="pill-btn" title="אפקט מסך רטרו (CRT)">
+          📺 <span>מסך CRT</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="hero-badge">INSERT COIN • 1990–2009</span>
+        <h2>חוזרים לימי הדיסקטים, הנוקיה והמסכים השמנים</h2>
+        <p>
+          אוסף המשחקים הכי אהובים וממכרים שגדלנו עליהם — ישירות בדפדפן, בלי הורדות ובלי פרסומות.
+          בחרו משחק, שברו שיאים ותיהנו!
+        </p>
+        <div class="hero-stats">
+          <div class="stat-chip"><strong id="totalGamesCount">9</strong> משחקים קלאסיים</div>
+          <div class="stat-chip"><strong id="playedCount">0</strong> שוחקו</div>
+          <div class="stat-chip"><strong id="favoritesCount">0</strong> מועדפים</div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="pixel-cabinet">
+          <div class="cabinet-screen">READY!</div>
+          <div class="cabinet-controls">
+            <span class="stick"></span>
+            <span class="btn-red"></span>
+            <span class="btn-cyan"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-bar" aria-label="סינון וחיפוש משחקים">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="חפש משחק (למשל: סנייק, טטריס, פקמן, מוקשים...)"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-groups">
+        <div class="categories" id="categoryButtons" role="tablist" aria-label="קטגוריות משחקים">
+          <button class="cat-btn active" data-category="all">🎮 הכל</button>
+          <button class="cat-btn" data-category="arcade">🕹️ ארקייד</button>
+          <button class="cat-btn" data-category="action">🚀 פעולה ויריות</button>
+          <button class="cat-btn" data-category="puzzle">🧩 פאזל וחשיבה</button>
+          <button class="cat-btn" data-category="90s">📼 שנות ה-90</button>
+          <button class="cat-btn" data-category="2000s">💿 שנות ה-2000</button>
+          <button class="cat-btn" data-category="favorites">⭐ מועדפים</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gamesGrid" class="games-grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">👾</div>
+      <h3>לא נמצאו משחקים תואמים</h3>
+      <p>נסו לחפש שם אחר או לחזור לקטגוריית "הכל".</p>
+      <button id="resetFiltersBtn" class="primary-btn">הצג את כל המשחקים</button>
+    </div>
+  </main>
+
+  <!-- Game Player Modal -->
+  <div id="gameModal" class="game-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalGameTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="modalGameIcon" class="modal-icon">🎮</span>
+          <div>
+            <h2 id="modalGameTitle">שם המשחק</h2>
+            <span id="modalGameMeta" class="modal-meta">קטגוריה • שנה</span>
+          </div>
+        </div>
+        <div class="modal-stats">
+          <div class="score-pill">ניקוד: <strong id="currentScore">0</strong></div>
+          <div class="score-pill best">שיא: <strong id="bestScore">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="restartGameBtn" class="icon-btn" title="התחל מחדש">🔄 חדש</button>
+          <button id="fullscreenBtn" class="icon-btn" title="מסך מלא">⛶</button>
+          <button id="closeModalBtn" class="icon-btn close" title="סגור (ESC)">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="gameStage" class="game-stage"></div>
+        <aside class="game-sidebar">
+          <div class="info-card">
+            <h3>🕹️ איך משחקים?</h3>
+            <p id="modalInstructions"></p>
+          </div>
+          <div class="info-card">
+            <h3>⌨️ מקשים</h3>
+            <ul id="modalControls" class="controls-list"></ul>
+          </div>
+          <div id="touchControls" class="touch-controls hidden" aria-label="פקדי מגע">
+            <div class="dpad">
+              <button data-key="ArrowUp" class="d-btn up">▲</button>
+              <button data-key="ArrowLeft" class="d-btn left">◀</button>
+              <button data-key="ArrowDown" class="d-btn down">▼</button>
+              <button data-key="ArrowRight" class="d-btn right">▶</button>
+            </div>
+            <button data-key="Space" class="action-pad-btn">פעולה / ירי</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>נבנה באהבה לנוסטלגיה של שנות ה-90 וה-2000 • כל השיאים נשמרים אוטומטית בדפדפן שלך</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
