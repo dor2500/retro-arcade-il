@@ -11,6 +11,7 @@
 </head>
 <body class="crt-off">
   <div class="crt-overlay" aria-hidden="true"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <header class="site-header">
     <div class="container header-inner">
@@ -25,6 +26,9 @@
       </div>
 
       <div class="header-actions">
+        <button id="randomGameBtn" class="pill-btn accent-btn" title="בחר משחק אקראי">
+          🎲 <span>הפתע אותי</span>
+        </button>
         <button id="toggleSoundBtn" class="pill-btn" title="הפעל / השתק סאונד 8-ביט">
           <span id="soundIcon">🔊</span>
           <span id="soundLabel">סאונד פעיל</span>
@@ -43,12 +47,13 @@
         <h2>חוזרים לימי הדיסקטים, הנוקיה והמסכים השמנים</h2>
         <p>
           אוסף המשחקים הכי אהובים וממכרים שגדלנו עליהם — ישירות בדפדפן, בלי הורדות ובלי פרסומות.
-          בחרו משחק, שברו שיאים ותיהנו!
+          בחרו משחק, שברו שיאים ועלו בדרגת הארקייד!
         </p>
         <div class="hero-stats">
-          <div class="stat-chip"><strong id="totalGamesCount">9</strong> משחקים קלאסיים</div>
+          <div class="stat-chip"><strong id="totalGamesCount">11</strong> משחקים</div>
           <div class="stat-chip"><strong id="playedCount">0</strong> שוחקו</div>
           <div class="stat-chip"><strong id="favoritesCount">0</strong> מועדפים</div>
+          <div class="stat-chip rank-chip">דרגה: <strong id="playerRank">טירון ארקייד</strong> (<span id="totalScoreSum">0</span> נק')</div>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -63,15 +68,35 @@
       </div>
     </section>
 
+    <!-- Recently Played Strip -->
+    <section id="recentSection" class="recent-section hidden" aria-label="שיחקת לאחרונה">
+      <div class="section-mini-header">
+        <h3>🕒 שיחקת לאחרונה</h3>
+      </div>
+      <div id="recentList" class="recent-list"></div>
+    </section>
+
     <section class="controls-bar" aria-label="סינון וחיפוש משחקים">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="חפש משחק (למשל: סנייק, טטריס, פקמן, מוקשים...)"
-          autocomplete="off"
-        />
+      <div class="search-sort-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="חפש משחק (למשל: סנייק, טטריס, ג'ורדי, פקמן...) — לחצו / לחיפוש"
+            autocomplete="off"
+          />
+        </div>
+        <div class="sort-box">
+          <label for="sortSelect" class="sort-label">מיון:</label>
+          <select id="sortSelect" class="sort-select">
+            <option value="default">מומלץ</option>
+            <option value="best">השיא שלי (גבוה לנמוך)</option>
+            <option value="title">שם (א-ת)</option>
+            <option value="90s">שנות ה-90 תחילה</option>
+            <option value="2000s">שנות ה-2000 תחילה</option>
+          </select>
+        </div>
       </div>
 
       <div class="filter-groups">
@@ -138,7 +163,9 @@
           <div class="score-pill best">שיא: <strong id="bestScore">0</strong></div>
         </div>
         <div class="modal-actions">
-          <button id="restartGameBtn" class="icon-btn" title="התחל מחדש">🔄 חדש</button>
+          <button id="prevGameBtn" class="icon-btn" title="המשחק הקודם">▶ קודם</button>
+          <button id="nextGameBtn" class="icon-btn" title="המשחק הבא">הבא ◀</button>
+          <button id="restartGameBtn" class="icon-btn" title="התחל מחדש (R)">🔄 חדש</button>
           <button id="fullscreenBtn" class="icon-btn" title="מסך מלא">⛶</button>
           <button id="closeModalBtn" class="icon-btn close" title="סגור (ESC)">✕</button>
         </div>
@@ -170,8 +197,9 @@
   </div>
 
   <footer class="site-footer">
-    <div class="container">
+    <div class="container footer-inner">
       <p>נבנה באהבה לנוסטלגיה של שנות ה-90 וה-2000 • כל השיאים נשמרים אוטומטית בדפדפן שלך</p>
+      <button id="resetScoresBtn" class="text-link-btn">איפוס שיאים</button>
     </div>
   </footer>
 

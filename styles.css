@@ -1,8 +1,8 @@
 :root {
-  --bg-dark: #090a14;
-  --bg-panel: #121528;
-  --bg-card: #171b33;
-  --bg-card-hover: #1e2445;
+  --bg-dark: #080912;
+  --bg-panel: #111427;
+  --bg-card: #161a33;
+  --bg-card-hover: #1d2346;
   --border: #2a315c;
   --text: #eef1ff;
   --text-muted: #9aa4d6;
@@ -20,9 +20,28 @@
   padding: 0;
 }
 
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: #2a315c;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--purple);
+}
+
 body {
   font-family: 'Heebo', system-ui, -apple-system, sans-serif;
-  background: radial-gradient(circle at top center, #181c3a 0%, var(--bg-dark) 60%);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(140, 82, 255, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(0, 240, 255, 0.12), transparent 40%),
+    linear-gradient(to bottom, #0f1328, var(--bg-dark));
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   line-height: 1.5;
@@ -39,9 +58,37 @@ body.crt-on .crt-overlay {
     to bottom,
     rgba(255, 255, 255, 0) 0px,
     rgba(255, 255, 255, 0) 2px,
-    rgba(0, 0, 0, 0.2) 3px,
-    rgba(0, 0, 0, 0.2) 4px
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
   );
+}
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background: linear-gradient(135deg, #1b2144, #121528);
+  border: 1px solid var(--yellow);
+  color: var(--text);
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 209, 59, 0.25);
+  animation: toastIn 0.25s ease-out;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .container {
@@ -55,8 +102,8 @@ body.crt-on .crt-overlay {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(9, 10, 20, 0.85);
-  backdrop-filter: blur(12px);
+  background: rgba(8, 9, 18, 0.85);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -77,7 +124,7 @@ body.crt-on .crt-overlay {
 
 .brand-logo {
   font-size: 2.2rem;
-  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.5));
+  filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.55));
 }
 
 .brand-title {
@@ -106,6 +153,7 @@ body.crt-on .crt-overlay {
 .header-actions {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .pill-btn {
@@ -127,14 +175,25 @@ body.crt-on .crt-overlay {
 .pill-btn:hover,
 .pill-btn.active {
   border-color: var(--cyan);
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
   color: var(--cyan);
+}
+
+.pill-btn.accent-btn {
+  background: linear-gradient(135deg, rgba(255, 46, 151, 0.25), rgba(140, 82, 255, 0.25));
+  border-color: rgba(255, 46, 151, 0.6);
+}
+
+.pill-btn.accent-btn:hover {
+  border-color: var(--pink);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(255, 46, 151, 0.4);
 }
 
 /* Hero */
 .hero-banner {
   margin-top: 24px;
-  background: linear-gradient(135deg, rgba(140, 82, 255, 0.18), rgba(0, 240, 255, 0.1));
+  background: linear-gradient(135deg, rgba(140, 82, 255, 0.2), rgba(0, 240, 255, 0.1));
   border: 1px solid var(--border);
   border-radius: 22px;
   padding: 28px 32px;
@@ -166,18 +225,18 @@ body.crt-on .crt-overlay {
 
 .hero-content p {
   color: var(--text-muted);
-  max-width: 620px;
+  max-width: 640px;
   margin-bottom: 18px;
 }
 
 .hero-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .stat-chip {
-  background: rgba(9, 10, 20, 0.6);
+  background: rgba(8, 9, 18, 0.65);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 8px 14px;
@@ -189,18 +248,26 @@ body.crt-on .crt-overlay {
   margin-left: 4px;
 }
 
+.stat-chip.rank-chip {
+  border-color: rgba(255, 209, 59, 0.35);
+}
+
+.stat-chip.rank-chip strong {
+  color: var(--yellow);
+}
+
 /* Mini pixel arcade cabinet art */
 .hero-art {
   flex-shrink: 0;
 }
 
 .pixel-cabinet {
-  width: 140px;
+  width: 146px;
   background: #1d2242;
   border: 3px solid var(--pink);
   border-radius: 14px;
   padding: 12px;
-  box-shadow: 0 0 24px rgba(255, 46, 151, 0.35);
+  box-shadow: 0 0 28px rgba(255, 46, 151, 0.35);
 }
 
 .cabinet-screen {
@@ -247,18 +314,65 @@ body.crt-on .crt-overlay {
 .btn-red { background: var(--pink); }
 .btn-cyan { background: var(--cyan); }
 
+/* Recently Played */
+.recent-section {
+  margin-top: 22px;
+}
+
+.section-mini-header h3 {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.recent-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.recent-chip:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+}
+
 /* Controls / Filter Bar */
 .controls-bar {
-  margin-top: 24px;
+  margin-top: 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.search-sort-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .search-box {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 240px;
 }
 
 .search-icon {
@@ -276,7 +390,7 @@ body.crt-on .crt-overlay {
   padding: 13px 46px 13px 16px;
   color: var(--text);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 0.98rem;
   transition: border-color 0.2s;
 }
 
@@ -284,6 +398,38 @@ body.crt-on .crt-overlay {
   outline: none;
   border-color: var(--cyan);
   box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
+}
+
+.sort-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+
+.sort-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sort-select {
+  background: transparent;
+  color: var(--text);
+  border: none;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.sort-select option {
+  background: var(--bg-panel);
+  color: var(--text);
 }
 
 .categories {
@@ -297,12 +443,15 @@ body.crt-on .crt-overlay {
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 8px 16px;
+  padding: 8px 15px;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .cat-btn:hover {
@@ -315,6 +464,14 @@ body.crt-on .crt-overlay {
   color: #fff;
   border-color: transparent;
   box-shadow: 0 4px 16px rgba(255, 46, 151, 0.35);
+}
+
+.cat-count {
+  font-size: 0.76rem;
+  opacity: 0.8;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1px 7px;
+  border-radius: 999px;
 }
 
 /* Games Grid */
@@ -342,20 +499,21 @@ body.crt-on .crt-overlay {
 }
 
 .card-banner {
-  height: 130px;
+  height: 132px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  font-size: 3.4rem;
+  font-size: 3.5rem;
   border-bottom: 1px solid var(--border);
+  cursor: pointer;
 }
 
 .card-era {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: rgba(9, 10, 20, 0.78);
+  background: rgba(8, 9, 18, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 999px;
   padding: 3px 10px;
@@ -364,11 +522,24 @@ body.crt-on .crt-overlay {
   color: var(--yellow);
 }
 
+.played-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(56, 242, 139, 0.18);
+  border: 1px solid rgba(56, 242, 139, 0.5);
+  color: var(--green);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 .fav-btn {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: rgba(9, 10, 20, 0.78);
+  background: rgba(8, 9, 18, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 50%;
   width: 34px;
@@ -484,6 +655,38 @@ body.crt-on .crt-overlay {
   cursor: pointer;
 }
 
+/* Compedia Archive Banner */
+.compedia-banner {
+  margin-top: 28px;
+  background: linear-gradient(135deg, rgba(56, 242, 139, 0.12), rgba(0, 240, 255, 0.1));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compedia-banner h3 {
+  font-size: 1.2rem;
+  margin-bottom: 6px;
+}
+
+.compedia-banner p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.compedia-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.compedia-links a {
+  text-decoration: none;
+}
+
 /* Modal */
 .hidden {
   display: none !important;
@@ -502,15 +705,15 @@ body.crt-on .crt-overlay {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(5, 6, 14, 0.84);
-  backdrop-filter: blur(6px);
+  background: rgba(5, 6, 14, 0.85);
+  backdrop-filter: blur(8px);
 }
 
 .modal-window {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1060px;
   max-height: 94vh;
   background: var(--bg-panel);
   border: 1px solid var(--border);
@@ -518,7 +721,7 @@ body.crt-on .crt-overlay {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
 }
 
 .modal-header {
@@ -527,7 +730,7 @@ body.crt-on .crt-overlay {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  background: rgba(9, 10, 20, 0.75);
+  background: rgba(8, 9, 18, 0.8);
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
 }
@@ -571,6 +774,7 @@ body.crt-on .crt-overlay {
 .modal-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .icon-btn {
@@ -581,6 +785,7 @@ body.crt-on .crt-overlay {
   padding: 8px 12px;
   font-family: inherit;
   font-weight: 700;
+  font-size: 0.86rem;
   cursor: pointer;
 }
 
@@ -726,40 +931,30 @@ body.crt-on .crt-overlay {
   margin-top: 48px;
   padding: 24px 0;
   border-top: 1px solid var(--border);
-  text-align: center;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
 
-.compedia-banner {
-  margin-top: 28px;
-  background: linear-gradient(135deg, rgba(56, 242, 139, 0.12), rgba(0, 240, 255, 0.1));
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px 24px;
+.footer-inner {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.compedia-banner h3 {
-  font-size: 1.2rem;
-  margin-bottom: 6px;
-}
-
-.compedia-banner p {
-  color: var(--text-muted);
-  font-size: 0.92rem;
-}
-
-.compedia-links {
-  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
-  gap: 10px;
 }
 
-.compedia-links a {
-  text-decoration: none;
+.text-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.86rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.text-link-btn:hover {
+  color: var(--pink);
 }
 
 @media (max-width: 860px) {

@@ -222,27 +222,38 @@ const GAMES = [
 
 // State
 let activeCategory = 'all';
+let sortBy = 'default';
 let searchQuery = '';
 let favorites = new Set(JSON.parse(localStorage.getItem('retro_favorites') || '[]'));
 let playedSet = new Set(JSON.parse(localStorage.getItem('retro_played') || '[]'));
+let recentIds = JSON.parse(localStorage.getItem('retro_recent') || '[]');
 let currentGame = null;
 let currentCleanup = null;
+let celebratedHighScoreThisRun = false;
 
 // DOM elements
 const gamesGrid = document.getElementById('gamesGrid');
 const compediaArchiveBanner = document.getElementById('compediaArchiveBanner');
 const emptyState = document.getElementById('emptyState');
 const searchInput = document.getElementById('searchInput');
+const sortSelect = document.getElementById('sortSelect');
 const categoryButtons = document.getElementById('categoryButtons');
 const resetFiltersBtn = document.getElementById('resetFiltersBtn');
 const totalGamesCount = document.getElementById('totalGamesCount');
 const playedCount = document.getElementById('playedCount');
 const favoritesCount = document.getElementById('favoritesCount');
+const playerRankEl = document.getElementById('playerRank');
+const totalScoreSumEl = document.getElementById('totalScoreSum');
+const recentSection = document.getElementById('recentSection');
+const recentList = document.getElementById('recentList');
+const toastContainer = document.getElementById('toastContainer');
 
+const randomGameBtn = document.getElementById('randomGameBtn');
 const toggleSoundBtn = document.getElementById('toggleSoundBtn');
 const soundIcon = document.getElementById('soundIcon');
 const soundLabel = document.getElementById('soundLabel');
 const toggleCrtBtn = document.getElementById('toggleCrtBtn');
+const resetScoresBtn = document.getElementById('resetScoresBtn');
 
 // Modal elements
 const gameModal = document.getElementById('gameModal');
@@ -255,10 +266,22 @@ const modalControls = document.getElementById('modalControls');
 const gameStage = document.getElementById('gameStage');
 const currentScoreEl = document.getElementById('currentScore');
 const bestScoreEl = document.getElementById('bestScore');
+const prevGameBtn = document.getElementById('prevGameBtn');
+const nextGameBtn = document.getElementById('nextGameBtn');
 const restartGameBtn = document.getElementById('restartGameBtn');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
 const closeModalBtn = document.getElementById('closeModalBtn');
 const touchControls = document.getElementById('touchControls');
+
+function showToast(text) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  toastContainer.appendChild(el);
+  setTimeout(() => {
+    el.remove();
+  }, 3000);
+}
 
 function getBestScore(gameId) {
   return Number(localStorage.getItem(`retro_best_${gameId}`) || 0);
@@ -269,15 +292,64 @@ function saveBestScore(gameId, score) {
   if (score > prev) {
     localStorage.setItem(`retro_best_${gameId}`, String(score));
     bestScoreEl.textContent = String(score);
+    updateHeaderStats();
+    if (!celebratedHighScoreThisRun && prev > 0) {
+      celebratedHighScoreThisRun = true;
+      showToast(`🏆 שיא חדש ב-${currentGame.title}: ${score}!`);
+    }
     return true;
   }
   return false;
 }
 
+function getRank(totalScore) {
+  if (totalScore >= 8000) return '👑 אגדת שנות ה-90';
+  if (totalScore >= 4000) return '🔥 מאסטר ארקייד';
+  if (totalScore >= 1500) return '⚡ צייד פיקסלים';
+  if (totalScore >= 300) return '📱 שחקן נוקיה';
+  return '🕹️ טירון ארקייד';
+}
+
 function updateHeaderStats() {
+  const totalScore = GAMES.reduce((sum, g) => sum + getBestScore(g.id), 0);
   totalGamesCount.textContent = String(GAMES.length);
   playedCount.textContent = String(playedSet.size);
   favoritesCount.textContent = String(favorites.size);
+  totalScoreSumEl.textContent = totalScore.toLocaleString('he-IL');
+  playerRankEl.textContent = getRank(totalScore);
+}
+
+function updateCategoryCounts() {
+  document.querySelectorAll('.cat-btn').forEach((btn) => {
+    const cat = btn.dataset.category;
+    const count = GAMES.filter((g) =>
+      cat === 'all' ||
+      g.category === cat ||
+      g.era === cat ||
+      (cat === 'favorites' && favorites.has(g.id))
+    ).length;
+
+    let badge = btn.querySelector('.cat-count');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'cat-count';
+      btn.appendChild(badge);
+    }
+    badge.textContent = String(count);
+  });
+}
+
+function renderRecent() {
+  const valid = recentIds.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean);
+  recentSection.classList.toggle('hidden', valid.length === 0);
+  recentList.innerHTML = '';
+  valid.forEach((game) => {
+    const btn = document.createElement('button');
+    btn.className = 'recent-chip';
+    btn.innerHTML = `<span>${game.icon}</span><span>${game.title}</span>`;
+    btn.addEventListener('click', () => openGame(game));
+    recentList.appendChild(btn);
+  });
 }
 
 function updateSoundBtn() {
@@ -286,7 +358,7 @@ function updateSoundBtn() {
   toggleSoundBtn.classList.toggle('active', sfx.enabled);
 }
 
-function renderGames() {
+function getFilteredGames() {
   const q = searchQuery.trim().toLowerCase();
   const filtered = GAMES.filter((g) => {
     const matchesCat =
@@ -304,18 +376,38 @@ function renderGames() {
     return matchesCat && matchesQuery;
   });
 
+  if (sortBy === 'best') {
+    filtered.sort((a, b) => getBestScore(b.id) - getBestScore(a.id));
+  } else if (sortBy === 'title') {
+    filtered.sort((a, b) => a.title.localeCompare(b.title, 'he'));
+  } else if (sortBy === '90s') {
+    filtered.sort((a, b) => (a.era === '90s' ? -1 : 1) - (b.era === '90s' ? -1 : 1));
+  } else if (sortBy === '2000s') {
+    filtered.sort((a, b) => (a.era === '2000s' ? -1 : 1) - (b.era === '2000s' ? -1 : 1));
+  }
+
+  return filtered;
+}
+
+function renderGames() {
+  updateCategoryCounts();
+  renderRecent();
+
+  const filtered = getFilteredGames();
   gamesGrid.innerHTML = '';
   emptyState.classList.toggle('hidden', filtered.length > 0);
   compediaArchiveBanner.classList.toggle('hidden', activeCategory !== 'compedia');
 
   filtered.forEach((game) => {
     const isFav = favorites.has(game.id);
+    const isPlayed = playedSet.has(game.id);
     const best = getBestScore(game.id);
     const card = document.createElement('article');
     card.className = 'game-card';
     card.innerHTML = `
       <div class="card-banner" style="background: ${game.banner};">
         <span class="card-era">${game.eraLabel}</span>
+        ${isPlayed ? '<span class="played-badge">✓ שוחק</span>' : ''}
         <button class="fav-btn" data-fav="${game.id}" title="${isFav ? 'הסר ממועדפים' : 'הוסף למועדפים'}">
           ${isFav ? '⭐' : '☆'}
         </button>
@@ -328,11 +420,16 @@ function renderGames() {
         </div>
         <p class="card-desc">${game.description}</p>
         <div class="card-footer">
-          <span class="card-best">שיא: <strong>${best}</strong></span>
+          <span class="card-best">שיא: <strong>${best.toLocaleString('he-IL')}</strong></span>
           <button class="play-btn" data-play="${game.id}">שחקו עכשיו ▶</button>
         </div>
       </div>
     `;
+
+    card.querySelector('.card-banner').addEventListener('click', (e) => {
+      if (e.target.closest('[data-fav]')) return;
+      openGame(game);
+    });
 
     card.querySelector('[data-fav]').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -341,6 +438,7 @@ function renderGames() {
         favorites.delete(game.id);
       } else {
         favorites.add(game.id);
+        showToast(`⭐ ${game.title} נוסף למועדפים!`);
       }
       localStorage.setItem('retro_favorites', JSON.stringify([...favorites]));
       updateHeaderStats();
@@ -354,11 +452,16 @@ function renderGames() {
 
 function openGame(game) {
   sfx.play('power');
-  closeCurrentGame();
+  closeCurrentGame(false);
   currentGame = game;
+  celebratedHighScoreThisRun = false;
 
   playedSet.add(game.id);
   localStorage.setItem('retro_played', JSON.stringify([...playedSet]));
+
+  recentIds = [game.id, ...recentIds.filter((id) => id !== game.id)].slice(0, 4);
+  localStorage.setItem('retro_recent', JSON.stringify(recentIds));
+
   updateHeaderStats();
 
   modalGameIcon.textContent = game.icon;
@@ -370,7 +473,7 @@ function openGame(game) {
     .join('');
 
   currentScoreEl.textContent = '0';
-  bestScoreEl.textContent = String(getBestScore(game.id));
+  bestScoreEl.textContent = getBestScore(game.id).toLocaleString('he-IL');
   touchControls.classList.toggle('hidden', !game.touch);
 
   gameModal.classList.remove('hidden');
@@ -385,13 +488,14 @@ function launchGameInstance() {
     currentCleanup();
     currentCleanup = null;
   }
+  celebratedHighScoreThisRun = false;
   gameStage.innerHTML = '';
   currentScoreEl.textContent = '0';
 
   const ctx = {
     stage: gameStage,
     setScore(score) {
-      currentScoreEl.textContent = String(score);
+      currentScoreEl.textContent = score.toLocaleString('he-IL');
       saveBestScore(currentGame.id, score);
     },
     sfx
@@ -400,7 +504,7 @@ function launchGameInstance() {
   currentCleanup = currentGame.init(ctx);
 }
 
-function closeCurrentGame() {
+function closeCurrentGame(rerender = true) {
   if (typeof currentCleanup === 'function') {
     currentCleanup();
     currentCleanup = null;
@@ -409,7 +513,14 @@ function closeCurrentGame() {
   gameStage.innerHTML = '';
   gameModal.classList.add('hidden');
   document.body.style.overflow = '';
-  renderGames();
+  if (rerender) renderGames();
+}
+
+function switchRelativeGame(delta) {
+  if (!currentGame) return;
+  const idx = GAMES.findIndex((g) => g.id === currentGame.id);
+  const next = GAMES[(idx + delta + GAMES.length) % GAMES.length];
+  openGame(next);
 }
 
 // Event Listeners
@@ -423,6 +534,12 @@ categoryButtons.addEventListener('click', (e) => {
   renderGames();
 });
 
+sortSelect.addEventListener('change', (e) => {
+  sfx.play('blip');
+  sortBy = e.target.value;
+  renderGames();
+});
+
 searchInput.addEventListener('input', (e) => {
   searchQuery = e.target.value;
   renderGames();
@@ -432,10 +549,17 @@ resetFiltersBtn.addEventListener('click', () => {
   searchQuery = '';
   searchInput.value = '';
   activeCategory = 'all';
+  sortBy = 'default';
+  sortSelect.value = 'default';
   document.querySelectorAll('.cat-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.category === 'all');
   });
   renderGames();
+});
+
+randomGameBtn.addEventListener('click', () => {
+  const pick = GAMES[Math.floor(Math.random() * GAMES.length)];
+  openGame(pick);
 });
 
 toggleSoundBtn.addEventListener('click', () => {
@@ -450,13 +574,28 @@ toggleCrtBtn.addEventListener('click', () => {
   toggleCrtBtn.classList.toggle('active', isOn);
 });
 
+resetScoresBtn.addEventListener('click', () => {
+  if (!confirm('לאפס את כל השיאים וההיסטוריה שנשמרו בדפדפן?')) return;
+  GAMES.forEach((g) => localStorage.removeItem(`retro_best_${g.id}`));
+  localStorage.removeItem('retro_played');
+  localStorage.removeItem('retro_recent');
+  playedSet.clear();
+  recentIds = [];
+  updateHeaderStats();
+  renderGames();
+  showToast('🧹 כל השיאים אופסו');
+});
+
+prevGameBtn.addEventListener('click', () => switchRelativeGame(-1));
+nextGameBtn.addEventListener('click', () => switchRelativeGame(1));
+
 restartGameBtn.addEventListener('click', () => {
   sfx.play('blip');
   launchGameInstance();
 });
 
-closeModalBtn.addEventListener('click', closeCurrentGame);
-modalBackdrop.addEventListener('click', closeCurrentGame);
+closeModalBtn.addEventListener('click', () => closeCurrentGame(true));
+modalBackdrop.addEventListener('click', () => closeCurrentGame(true));
 
 fullscreenBtn.addEventListener('click', () => {
   const win = document.querySelector('.modal-window');
@@ -469,7 +608,17 @@ fullscreenBtn.addEventListener('click', () => {
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && currentGame) {
-    closeCurrentGame();
+    closeCurrentGame(true);
+    return;
+  }
+  if (e.key === '/' && !currentGame && document.activeElement !== searchInput) {
+    e.preventDefault();
+    searchInput.focus();
+    return;
+  }
+  if ((e.key === 'r' || e.key === 'R' || e.key === 'ר') && currentGame) {
+    sfx.play('blip');
+    launchGameInstance();
   }
 });
 
