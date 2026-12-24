@@ -20,3 +20,7 @@
 - אפקטי סאונד 8-ביט מובנים (Web Audio API) + כפתור השתקה
 - מצב מסך CRT רטרו
 - פקדי מגע מובנים למובייל
+
+## תנאי שימוש ופרטיות | Terms and Privacy
+
+[תנאי שימוש | Terms of Use](TERMS.md) · [מדיניות פרטיות | Privacy Policy](PRIVACY.md)
